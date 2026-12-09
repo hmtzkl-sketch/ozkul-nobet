@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ozkul-pwa-v1';
+const CACHE_NAME = 'ozkul-pwa-v2';
 const ASSETS = [
   './',
   './index.html',

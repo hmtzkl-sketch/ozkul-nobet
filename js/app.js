@@ -553,8 +553,8 @@
     openModal(
       isEdit ? 'Personel Düzenle' : 'Yeni Personel',
       `
-        <div class="field"><label>Ad Soyad</label><input id="m-st-name" value="${esc(st.name)}" placeholder="Ahmet Özkul" /></div>
-        <div class="field"><label>Sicil No</label><input id="m-st-reg" value="${esc(st.registrationNumber)}" placeholder="414975" inputmode="numeric" /></div>
+        <div class="field"><label>Ad Soyad</label><input id="m-st-name" value="${esc(st.name)}" placeholder="Ad Soyad" /></div>
+        <div class="field"><label>Sicil No</label><input id="m-st-reg" value="${esc(st.registrationNumber)}" placeholder="Örn: 123456" inputmode="numeric" /></div>
         <div class="field"><label>Kurs / Uzmanlık (virgülle çoğaltılabilir)</label><input id="m-st-course" value="${esc(st.course || '')}" placeholder="Zırhlı, Keskin vb." /></div>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px">
           <input type="checkbox" id="m-st-duty" style="width:auto" ${st.includeInDuty !== false ? 'checked' : ''} /> Nöbete dahil edilsin
@@ -675,7 +675,7 @@
     openModal(
       isEdit ? 'Nokta Düzenle' : 'Yeni Görev Noktası',
       `
-        <div class="field"><label>Nokta Adı</label><input id="m-pt-name" value="${esc(pt.name)}" placeholder="Havalimanı / Kale" /></div>
+        <div class="field"><label>Nokta Adı</label><input id="m-pt-name" value="${esc(pt.name)}" placeholder="Örn: Ana Giriş / Nizamiye" /></div>
         <div class="form-grid">
           <div class="field">
             <label>Nokta Tipi</label>
