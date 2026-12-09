@@ -5,7 +5,7 @@
 
   const state = {
     route: 'home',
-    createTab: 'generate', // 'generate' | 'staff' | 'points'
+    createTab: 'staff', // 'staff' | 'points' | 'generate'
     historyTab: 'list',    // 'list' | 'audit'
     calYear: new Date().getFullYear(),
     calMonth: new Date().getMonth(), // 0-11
@@ -344,9 +344,9 @@
   function renderCreate() {
     const tabsHtml = `
       <div class="tabs">
-        <button class="tab-btn ${state.createTab === 'generate' ? 'active' : ''}" data-ctab="generate">⚡ Dağıtım</button>
         <button class="tab-btn ${state.createTab === 'staff' ? 'active' : ''}" data-ctab="staff">👥 Personeller</button>
         <button class="tab-btn ${state.createTab === 'points' ? 'active' : ''}" data-ctab="points">📍 Noktalar</button>
+        <button class="tab-btn ${state.createTab === 'generate' ? 'active' : ''}" data-ctab="generate">⚡ Dağıtım</button>
       </div>
     `;
 
