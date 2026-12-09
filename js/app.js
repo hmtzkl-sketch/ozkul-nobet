@@ -547,15 +547,44 @@
     `;
   }
 
+  function getAllCourseOptions() {
+    const set = new Set(COURSE_OPTIONS.filter(Boolean));
+    for (const s of DutyStorage.loadStaff()) {
+      if (s.course) {
+        String(s.course).split(',').map((x) => x.trim()).filter(Boolean).forEach((c) => set.add(c));
+      }
+    }
+    for (const p of DutyStorage.loadPoints()) {
+      (p.requiredCourses || []).filter(Boolean).forEach((c) => set.add(String(c).trim()));
+    }
+    return Array.from(set);
+  }
+
   function openStaffModal(existing) {
     const isEdit = Boolean(existing);
     const st = existing || { name: '', registrationNumber: '', course: '', includeInDuty: true, isAvailable: true };
+    const existingCourses = String(st.course || '')
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean);
+    const existingLower = new Set(existingCourses.map((x) => x.toLocaleLowerCase('tr-TR')));
+    const allOptions = getAllCourseOptions();
+
     openModal(
       isEdit ? 'Personel Düzenle' : 'Yeni Personel',
       `
         <div class="field"><label>Ad Soyad</label><input id="m-st-name" value="${esc(st.name)}" placeholder="Ad Soyad" /></div>
         <div class="field"><label>Sicil No</label><input id="m-st-reg" value="${esc(st.registrationNumber)}" placeholder="Örn: 123456" inputmode="numeric" /></div>
-        <div class="field"><label>Kurs / Uzmanlık (virgülle çoğaltılabilir)</label><input id="m-st-course" value="${esc(st.course || '')}" placeholder="Zırhlı, Keskin vb." /></div>
+        <div class="field">
+          <label>Kurs / Uzmanlık Seçimi</label>
+          <div class="chip-group" id="m-st-course-chips">
+            ${allOptions.map((opt) => {
+              const checked = existingLower.has(opt.toLocaleLowerCase('tr-TR'));
+              return `<label class="chip-toggle ${checked ? 'selected' : ''}"><input type="checkbox" value="${esc(opt)}" ${checked ? 'checked' : ''} />${esc(opt)}</label>`;
+            }).join('')}
+          </div>
+          <input id="m-st-course-custom" value="" placeholder="Farklı kurs ekle (opsiyonel, virgülle)" />
+        </div>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px">
           <input type="checkbox" id="m-st-duty" style="width:auto" ${st.includeInDuty !== false ? 'checked' : ''} /> Nöbete dahil edilsin
         </label>
@@ -569,7 +598,13 @@
             const name = document.getElementById('m-st-name').value.trim();
             if (!name) { showToast('Ad Soyad boş olamaz.'); return; }
             const reg = document.getElementById('m-st-reg').value.trim();
-            const course = document.getElementById('m-st-course').value.trim() || null;
+            const picked = Array.from(document.querySelectorAll('#m-st-course-chips input:checked')).map((el) => el.value.trim());
+            const custom = document.getElementById('m-st-course-custom').value
+              .split(',')
+              .map((x) => x.trim())
+              .filter(Boolean);
+            const merged = Array.from(new Set([...picked, ...custom]));
+            const course = merged.length ? merged.join(', ') : null;
             const includeInDuty = document.getElementById('m-st-duty').checked;
 
             const list = DutyStorage.loadStaff();
@@ -587,6 +622,12 @@
         }
       ]
     );
+
+    document.querySelectorAll('#m-st-course-chips .chip-toggle input').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        cb.closest('.chip-toggle').classList.toggle('selected', cb.checked);
+      });
+    });
   }
 
   function bindStaffEvents() {
@@ -656,6 +697,7 @@
     let count = Math.max(1, Number(pt.requiredStaffCount) || 1);
     const courses = Array.from({ length: count }, (_, i) => (pt.requiredCourses && pt.requiredCourses[i]) || '');
 
+    const slotCourseOptions = ['', ...getAllCourseOptions()];
     function renderSlotCourseInputs(n, currentCourses) {
       let html = '';
       for (let i = 0; i < n; i++) {
@@ -664,8 +706,8 @@
           <div class="field" style="margin-bottom:6px">
             <label>${i + 1}. Slot Zorunlu Kursu (opsiyonel)</label>
             <select class="m-pt-course" data-slot="${i}">
-              ${COURSE_OPTIONS.map((opt) => `<option value="${esc(opt)}" ${opt === val ? 'selected' : ''}>${opt || 'Kurs Şartı Yok'}</option>`).join('')}
-              ${val && !COURSE_OPTIONS.includes(val) ? `<option value="${esc(val)}" selected>${esc(val)}</option>` : ''}
+              ${slotCourseOptions.map((opt) => `<option value="${esc(opt)}" ${opt === val ? 'selected' : ''}>${opt || 'Kurs Şartı Yok'}</option>`).join('')}
+              ${val && !slotCourseOptions.includes(val) ? `<option value="${esc(val)}" selected>${esc(val)}</option>` : ''}
             </select>
           </div>`;
       }
